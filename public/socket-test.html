@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Stripe Payment Test</title>
+    <style>
+        #card-element {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Stripe Payment Method Generator</h2>
+
+    <form id="payment-form">
+        <div id="card-element"><!-- Stripe card input here --></div>
+        <button type="submit">Generate Payment Method ID</button>
+    </form>
+
+    <p id="result"></p>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+        const stripe = Stripe("pk_test_51OrxNZJRv9l9HCdLEi88CwbeKl90IEEofK02CmfrXgmNFHlDI8NJnVqYXjZtV3ZDPr8TK99MY9WgzAtI4vp6P93z00EnEmRdkD"); // Replace with your real publishable key
+        const elements = stripe.elements();
+        const card = elements.create('card');
+        card.mount('#card-element');
+
+        const form = document.getElementById('payment-form');
+        const resultEl = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const { error, paymentMethod } = await stripe.createPaymentMethod({
+                type: 'card',
+                card: card,
+            });
+
+            if (error) {
+                resultEl.textContent = 'Error: ' + error.message;
+                resultEl.style.color = 'red';
+            } else {
+                resultEl.textContent = 'Payment Method ID: ' + paymentMethod.id;
+                resultEl.style.color = 'green';
+                console.log('✅ paymentMethodId:', paymentMethod.id);
+
+                // You can now POST this paymentMethod.id to your Node.js API
+            }
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket.IO Test</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Socket.IO Offer API Tester</h1>
+    <button id="create-offer">Create Offer</button>
+    <button id="fetch-all-offers">Fetch All Offers</button>
+    <button id="accept-offer">Accept Offer</button>
+    <div id="response" style="margin-top: 20px;"></div>
+
+    <script>
+        const socket = io('http://localhost:3000'); // Update with your server URL
+
+        socket.on('connect', () => {
+            logger.info('Connected to server with ID:', socket.id);
+        });
+
+        socket.on('offer:created', (data) => {
+            logger.info('Offer Created:', data);
+            document.getElementById('response').innerText = 'Offer Created: ' + JSON.stringify(data);
+        });
+
+        socket.on('offer:accepted', (data) => {
+            logger.info('Offer Accepted:', data);
+            document.getElementById('response').innerText = 'Offer Accepted: ' + JSON.stringify(data);
+        });
+
+        document.getElementById('create-offer').addEventListener('click', () => {
+            socket.emit('offer:create', {
+                uid: 1,
+                shopperId: 2,
+                productName: 'Test Product',
+                deliveryDate: '2024-12-01',
+                deliveryTime: '10:00 AM',
+                price: 100.00,
+                deliveryLocation: '123 Test Street',
+                description: 'This is a test offer',
+                status: 'pending',
+                lat: 40.7128,
+                lng: -74.0060
+            }, (response) => {
+                logger.info('Create Offer Response:', response);
+                document.getElementById('response').innerText = 'Create Offer Response: ' + JSON.stringify(response);
+            });
+        });
+
+        document.getElementById('fetch-all-offers').addEventListener('click', () => {
+            socket.emit('offer:fetchAll', (response) => {
+                logger.info('Fetch All Offers Response:', response);
+                document.getElementById('response').innerText = 'Fetch All Offers Response: ' + JSON.stringify(response);
+            });
+        });
+
+        document.getElementById('accept-offer').addEventListener('click', () => {
+            socket.emit('offer:accept', 1, (response) => {
+                logger.info('Accept Offer Response:', response);
+                document.getElementById('response').innerText = 'Accept Offer Response: ' + JSON.stringify(response);
+            });
+        });
+    </script>
+</body>
+</html> -->
